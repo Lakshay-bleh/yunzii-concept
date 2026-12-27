@@ -57,10 +57,10 @@ export function cat(small){
    float sh=exp(-pow((s+1.9)/1.5,2.)),ha=exp(-pow((s+uLenB-2.5)/1.9,2.)),mid=smoothstep(3.,6.5,-s)*smoothstep(3.5,7.5,s+uLenB);
    float rib=.05*sin(s*1.3-uPh*.7)*mid;float ry=(3.45+.12*sh+.3*ha+.18*mid+rib),rz=(2.35+.28*sh+.55*ha-.05*mid);
    float down=smoothstep(.0,-1.,cos(a));float y=5.75+uBob+cos(a)*ry*e-down*(.28*mid)*e+(1.-f)*(1.-f)*1.3-(1.-r)*.6;float z=sin(a)*rz*e;return vec3(uX+s,y,z);}`
-  const body=furry({light,uni:uB,n:Math.round(80000*k),len:.78,wid:small?.066:.045,nu:90,nv:64,
+  const body=furry({light,uni:uB,n:Math.round(50000*k),len:.78,wid:small?.066:.045,nu:90,nv:64,
     surf:BODY+'vec3 surf(float u,float v){return bodyAt(uWin.x+u*uWin.y-uX,v);}',
     // hairs live on the cat, not on the picture: they travel with it and wrap round at the edge of the view. Only the near side is grown
-    wrapU:'v=.02+.50*rt.y;{float sw=rt.x*uWin.y;float x=uWin.x+mod(sw+uX-uWin.x,uWin.y);float bs=x-uX;if(bs>-.02||bs<-uLenB+.02){gl_Position=vec4(0.,0.,9.,1.);vC=vec3(0.);return;}u=(x-uWin.x)/uWin.y;}',
+    wrapU:'v=.05+.42*rt.y;{float sw=rt.x*uWin.y;float x=uWin.x+mod(sw+uX-uWin.x,uWin.y);float bs=x-uX;if(bs>-.02||bs<-uLenB+.02){gl_Position=vec4(0.,0.,9.,1.);vC=vec3(0.);return;}u=(x-uWin.x)/uWin.y;}',
     flow:'vec3(-1.,-.34,0.)',col:(u,v,p)=>`coat(uWin.x+${u}*uWin.y-uX,(${v}-(${v}>.5?1.:0.))*6.2831853,${p})`})
   g.add(body)
   // legs: a bent tube from inside the body down to the wrist, a little fuller at the elbow or thigh

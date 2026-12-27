@@ -50,7 +50,7 @@ let kbCase,kbCaseP;const desk=board(44,4.15,{rim:.5,color:'#b9bcc2'}),core=makeC
 const props=[pul,sw,kitty,desk,core,led];scene.add(...props)
 /* two or three plastics per scene, like a set somebody actually ordered: [cap, legend] */
 const KIT={red:[['W','K'],['K','W'],['K','W'],['W','R'],['K','W']],space:[['W','N'],['S','N'],['O','W'],['W','N'],['S','N']]}
-const HERO={ls:.44,hi:1,tilt:.07,dish:.062},WORD={ls:.34},ONE=c=>c=='.'?'dot':c
+const PLAIN={hi:0};const HERO={ls:.44,hi:1,tilt:.07,dish:.062},WORD={ls:.34},ONE=c=>c=='.'?'dot':c
 const C=caps.put,I4=new T.Matrix4(),LYING=new T.Matrix4().makeRotationX(-PI/2),v3=new T.Vector3(),m4=new T.Matrix4(),q4=new T.Quaternion()
 
 /* state shared by scenes */
@@ -192,7 +192,7 @@ function cats(t){
   caps.base.makeRotationX(-PI/2).setPosition(0,fy-.72,0);const nx=Math.ceil(R/u)+2
   for(let r=0;r<4;r++)for(let i=-nx;i<=nx;i++){const X=(i+(r%2)*.45)*u,Z=(1.45-r)*u-.1;let d=0;for(let k=0;k<4;k++){const p=kitty.paws[k],near=k%2;if(near?r<2:r>1){d=Math.max(d,(1-seg(Math.abs(p[0]-X),.55,1.25))*(1-Math.min(1,p[1]*1.6)))}}
     if(X<x-1&&X>x-L+1)d=Math.max(d,Math.max(0,Math.sin(X*2.3+r*2-tm*5))*.35)
-    C(X,-Z,-d*.3,u*.985,(i*5+r*3+55)%11==0?'K':'W',LET[((i+40)*7+r*11)%26],(i*5+r*3+55)%11==0?'W':'K',0,0,0)}
+    C(X,-Z,-d*.3,u*.985,(i*5+r*3+55)%11==0?'K':'W',LET[((i+40)*7+r*11)%26],(i*5+r*3+55)%11==0?'W':'K',0,0,0,0,1,0,PLAIN)}
   caps.base.identity();const c=tall?1.02:1.36,m=Math.ceil(R/c);for(let i=-m;i<=m;i++){const X=i*c,a=seg(x+1.6-X,0,1.1),f=seg(X-(x-L-3.2),0,-2.2);if(a<=0||f>=1)continue;C(X+f*f*5,(tall?3.3:3.05)+Math.sin(tm*2+i)*.05-f*f*3+(1-a)*-4,3.6+hs(i+50)*.5+f*2,c*.8*back(a),i%3?'K':'W',nonsense[(i+m)%nonsense.length],i%3?'W':'K',f*5,f*4,(hs(i+20)-.5)*.35+(1-a)*2)}
   wall.position.z=-4.6
 }

@@ -102,7 +102,7 @@ export function capPool(max,small,maxHi=26){
     // x,y,z = where the skirt sits, s = size of 1u, ext = half the extra width in u, o = {ls: legend capital height in u, c: centred, tilt, dish}
     put(x,y,z,s,col,g,gc,rx=0,ry=0,rz=0,ext=0,sq=1,glow=0,op){if(s<=.0005)return;
       O.compose(P.set(x,y,z+.24*s*sq),Q.setFromEuler(E.set(rx,ry,rz)),S.set(s,s,s*sq));O.multiply(D);O.premultiply(o.base);o.raw(O,col,g,gc,ext,glow,op,s)},
-    raw(M,col,g,gc,ext=0,glow=0,op,s=0){const p=(op&&op.hi||s/o.vh>.13)&&hi.n<hi.max?hi:lo;if(p.n>=p.max)return;const n=p.n++,at=p.at
+    raw(M,col,g,gc,ext=0,glow=0,op,s=0){const p=(op&&op.hi!==undefined?op.hi:s/o.vh>.13)&&hi.n<hi.max?hi:lo;if(p.n>=p.max)return;const n=p.n++,at=p.at
       p.im.setMatrixAt(n,M);const c=col.isColor?col:COL[col],l=gc?gc.isColor?gc:COL[gc]:c;at.col.setXYZ(n,c.r,c.g,c.b);at.lg.setXYZ(n,l.r,l.g,l.b)
       const tilt=op?.tilt??.05,dish=op?.dish??(ext>2?-.028:.042+Math.min(ext,1)*.008);at.pr.setXYZW(n,ext,tilt,glow,dish)
       const r=g&&RECT[g];if(r){const two=r[3]>r[4]*2.2&&r[4]==78,k=op?.ls??(two?.2:g=='’'?.62:g.length>1&&!/^(n\d|dot)$/.test(g)?.15:.3),avail=2*(HX+ext)-.13;let u=k/r[4];const inkW=(r[2]-2*r[5])*u;if(inkW>avail)u*=avail/inkW
