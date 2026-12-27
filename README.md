@@ -11,4 +11,11 @@ A keyboard with a temper, in one scroll. One colossal key says "Press" and then 
 - Lettering: Bagel Fat One by JAMO and M PLUS Rounded 1c by the M+ project (SIL Open Font License 1.1).
 - Product and switch names are from yunzii.com. How each switch feels and sounds here is a guess.
 
+## Version 2 (`v2/`, preview)
+
+Same story, every object rebuilt: sculpted keycaps with real walls, stems and dished tops, a cut-open switch, a milled keyboard with a coiled cable, a wire puller, a planet of keycaps and a cat made of real strands. Source in `v2-src/`, built with `npm run build:v2` into `v2/`. `v2-src/studio.html` shows one object at a time (dev server only).
+
+- Legends: Open Cherry by dakotafelder (MIT licence, in `v2-src/fonts/`). Page text: Barlow by Jeremy Tribby (SIL Open Font License 1.1).
+- Cut faces are made with three-bvh-csg (MIT).
+
 Contact: jlakshay05@gmail.com
