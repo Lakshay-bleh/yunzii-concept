@@ -26,7 +26,7 @@ function furry({surf,uni,n,len,wid,nu=40,nv=48,flow,col,wrapU='',light,flip=1}){
     fragmentShader:HEAD.replace(surf,'').replace(/vec3 nrm[^\n]*\n/,'\n')+`varying vec3 vN,vC,vW;void main(){vec3 c=lit(vC*.42*(.7+.6*n1(vW*vec3(14.,40.,14.))),normalize(vN),vW);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`}))
   skin.frustumCulled=false;skin.castShadow=true;skin.customDepthMaterial=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:HEAD+'varying vec2 z;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(surf(uv.x,uv.y),1.);z=gl_Position.zw;}',fragmentShader:'#include <packing>\nvarying vec2 z;void main(){gl_FragColor=packDepthToRGBA(.5*z.x/z.y+.5);}'})
   // strands
-  const S=4,hg=new T.InstancedBufferGeometry(),P=[],ix=[];for(let i=0;i<=S;i++){P.push(-1,i/S,0,1,i/S,0);if(i<S){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  const S=3,hg=new T.InstancedBufferGeometry(),P=[],ix=[];for(let i=0;i<=S;i++){P.push(-1,i/S,0,1,i/S,0);if(i<S){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}
   hg.setAttribute('position',new T.Float32BufferAttribute(P,3));hg.setIndex(ix);const rt=new Float32Array(n*4);let sd=1;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<n*4;i++)rt[i]=rnd();hg.setAttribute('rt',new T.InstancedBufferAttribute(rt,4));hg.instanceCount=n
   const hair=new T.Mesh(hg,new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:HEAD+`attribute vec4 rt;varying vec3 vC;varying float vH;void main(){
     float u=rt.x,v=rt.y;${wrapU}
@@ -57,7 +57,7 @@ export function cat(small){
    float sh=exp(-pow((s+1.9)/1.5,2.)),ha=exp(-pow((s+uLenB-2.5)/1.9,2.)),mid=smoothstep(3.,6.5,-s)*smoothstep(3.5,7.5,s+uLenB);
    float rib=.05*sin(s*1.3-uPh*.7)*mid;float ry=(3.45+.12*sh+.3*ha+.18*mid+rib),rz=(2.35+.28*sh+.55*ha-.05*mid);
    float down=smoothstep(.0,-1.,cos(a));float y=5.75+uBob+cos(a)*ry*e-down*(.28*mid)*e+(1.-f)*(1.-f)*1.3-(1.-r)*.6;float z=sin(a)*rz*e;return vec3(uX+s,y,z);}`
-  const body=furry({light,uni:uB,n:Math.round(118000*k),len:.78,wid:small?.062:.036,nu:90,nv:64,
+  const body=furry({light,uni:uB,n:Math.round(80000*k),len:.78,wid:small?.066:.045,nu:90,nv:64,
     surf:BODY+'vec3 surf(float u,float v){return bodyAt(uWin.x+u*uWin.y-uX,v);}',
     // hairs live on the cat, not on the picture: they travel with it and wrap round at the edge of the view. Only the near side is grown
     wrapU:'v=.02+.50*rt.y;{float sw=rt.x*uWin.y;float x=uWin.x+mod(sw+uX-uWin.x,uWin.y);float bs=x-uX;if(bs>-.02||bs<-uLenB+.02){gl_Position=vec4(0.,0.,9.,1.);vC=vec3(0.);return;}u=(x-uWin.x)/uWin.y;}',
@@ -70,14 +70,14 @@ export function cat(small){
   const PAW=/*glsl*/`uniform vec3 uFoot;vec3 surf(float u,float v){float th=u*3.14159265,ph=v*6.2831853;vec3 d=vec3(sin(th)*cos(ph),cos(th),sin(th)*sin(ph));
    float fr=smoothstep(.05,.75,d.x);float toe=0.;for(int i=0;i<4;i++){float q=(float(i)-1.5)*.43;toe+=exp(-pow((atan(d.z,max(d.x,.001))-q)/.15,2.));}
    vec3 p=d*vec3(.98,.5,.74);p*=1.+fr*(toe*.15-.05)*smoothstep(.95,.2,d.y);p.x+=.2;p.y=max(p.y,-.3)+.3;return uFoot+p;}`
-  const mk=(near,front)=>{const u={uHip:{value:new T.Vector3},uFoot:{value:new T.Vector3},uKnee:{value:0},uFat:{value:front?1.3:1.9}},L=furry({light,uni:u,n:Math.round((near?17000:7000)*k),len:.42,wid:small?.05:.03,nu:20,nv:30,flip:-1,surf:LEG,flow:'vec3(-.25,-1.,0.)',col:(a,v,p)=>`mix(coat(${a}*4.6+${front?'1.':'7.'},1.15+.5*sin(${v}*6.283),${p}),vec3(.74,.66,.53),smoothstep(.72,1.,${a})*.75)`})
-    const q=furry({light,uni:{uFoot:u.uFoot},n:Math.round((near?15000:6000)*k),len:.2,wid:small?.04:.024,nu:44,nv:72,surf:PAW,flow:'vec3(1.,-.35,0.)',col:(a,v,p)=>`vec3(.78,.7,.57)*(.82+.3*n1(${p}*3.))*mix(1.,.5,smoothstep(.25,.75,cos((atan(${p}.z-uFoot.z,max(.01,${p}.x-uFoot.x-.2))/.43)*6.2831853))*smoothstep(.45,.95,${p}.x-uFoot.x)*smoothstep(1.2,.9,abs(atan(${p}.z-uFoot.z,max(.01,${p}.x-uFoot.x-.2)))))`})
+  const mk=(near,front)=>{const u={uHip:{value:new T.Vector3},uFoot:{value:new T.Vector3},uKnee:{value:0},uFat:{value:front?1.3:1.9}},L=furry({light,uni:u,n:Math.round((near?13000:4500)*k),len:.42,wid:small?.05:.03,nu:20,nv:30,flip:-1,surf:LEG,flow:'vec3(-.25,-1.,0.)',col:(a,v,p)=>`mix(coat(${a}*4.6+${front?'1.':'7.'},1.15+.5*sin(${v}*6.283),${p}),vec3(.74,.66,.53),smoothstep(.72,1.,${a})*.75)`})
+    const q=furry({light,uni:{uFoot:u.uFoot},n:Math.round((near?12000:4000)*k),len:.2,wid:small?.04:.024,nu:44,nv:72,surf:PAW,flow:'vec3(1.,-.35,0.)',col:(a,v,p)=>`vec3(.78,.7,.57)*(.82+.3*n1(${p}*3.))*mix(1.,.5,smoothstep(.25,.75,cos((atan(${p}.z-uFoot.z,max(.01,${p}.x-uFoot.x-.2))/.43)*6.2831853))*smoothstep(.45,.95,${p}.x-uFoot.x)*smoothstep(1.2,.9,abs(atan(${p}.z-uFoot.z,max(.01,${p}.x-uFoot.x-.2)))))`})
     const G=new T.Group();G.add(L,q);G.u=u;g.add(G);return G}
   const legs=[[0,1],[1,1],[0,0],[1,0]].map(([n,f])=>mk(n,f))
   // tail: hangs from the rump, lies along the keys, and flicks at the very end
   const TAIL=/*glsl*/`uniform vec3 uRoot;uniform float uSwish;vec3 tc(float t){vec3 a=uRoot,b=uRoot+vec3(-2.3,.3,.5),c=vec3(uRoot.x-2.9,.72,1.0),d=vec3(uRoot.x-9.4,.62,1.1);float m=1.-t;vec3 p=a*m*m*m+3.*b*m*m*t+3.*c*m*t*t+d*t*t*t;p.y+=smoothstep(.72,1.,t)*(.75+.75*uSwish);p.z+=sin(t*5.-uT*1.6)*.3*t;return p;}
   vec3 surf(float u,float v){float a=v*6.2831853;vec3 p=tc(u),d=normalize(tc(u+.01)-tc(u-.01)),s=normalize(cross(d,vec3(0.,0.,1.))),z=cross(s,d);float r=(.52+.12*sin(u*3.14159))*sqrt(max(0.,1.-pow(max(0.,(u-.9)/.1),2.)))*(1.+.35*smoothstep(.12,0.,u));return p+(s*cos(a)+z*sin(a))*r;}`
-  const uT={uRoot:{value:new T.Vector3},uSwish:{value:0},uT:light.uT},tail=furry({light,uni:uT,n:Math.round(42000*k),len:.72,wid:small?.055:.034,nu:70,nv:24,flip:-1,surf:TAIL,flow:'normalize(tc(u+.01)-tc(u-.01))',col:(a,v,p)=>`mix(mix(vec3(.4,.32,.235),vec3(.05,.04,.034),smoothstep(.1,.6,sin(${a}*46.+.6*sin(${v}*6.283)))),vec3(.045,.036,.03),smoothstep(.86,.92,${a}))`})
+  const uT={uRoot:{value:new T.Vector3},uSwish:{value:0},uT:light.uT},tail=furry({light,uni:uT,n:Math.round(32000*k),len:.72,wid:small?.058:.04,nu:70,nv:24,flip:-1,surf:TAIL,flow:'normalize(tc(u+.01)-tc(u-.01))',col:(a,v,p)=>`mix(mix(vec3(.4,.32,.235),vec3(.05,.04,.034),smoothstep(.1,.6,sin(${a}*46.+.6*sin(${v}*6.283)))),vec3(.045,.036,.03),smoothstep(.86,.92,${a}))`})
   g.add(tail);g.paws=[]
   // x: chest, len: how long the cat has become, ph: walk, [l,w]: the part of the world in view
   g.set=(x,len,ph,time,puff,win)=>{const bob=Math.sin(ph*2)*.07;light.uPuff.value=puff;light.uT.value=time;uB.uX.value=x;uB.uLenB.value=len;uB.uWin.value.set(win[0],win[1]);uB.uBob.value=bob;uB.uPh.value=ph
